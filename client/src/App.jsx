@@ -111,18 +111,76 @@ export default function App() {
     }
   };
 
+  // Export CSV function
+  const exportCSV = useCallback(() => {
+    if (applications.length === 0) return;
+
+    const header = [
+      "Company",
+      "Role",
+      "Status",
+      "Work Mode",
+      "Location",
+      "Compensation",
+      "Job URL",
+      "Applied Date",
+      "Next Follow-up Date",
+      "Tags",
+      "Notes",
+    ];
+
+    const rows = applications.map((app) => {
+      const row = [
+        `"${app.company.replace(/"/g, '""')}"`,
+        `"${app.role.replace(/"/g, '""')}"`,
+        `"${app.status}"`,
+        `"${app.workMode}"`,
+        `"${app.location}"`,
+        `"${app.compensation}"`,
+        `"${app.jobUrl}"`,
+        new Date(app.appliedDate).toISOString().split("T")[0],
+        app.nextFollowUpDate
+          ? new Date(app.nextFollowUpDate).toISOString().split("T")[0]
+          : "",
+        `"${app.tags.join(", ")}"`,
+        `"${app.notes.replace(/"/g, '""')}"`,
+      ];
+      return row.join(",");
+    });
+
+    const csvContent = [header.join(","), ...rows].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", "jobtrackr-applications.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }, [applications]);
+
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.5rem", marginTop: "0.5rem" }}>
           <h1>JobTrackr</h1>
           <p className="subtitle">
             Placement & internship application CRM powered by the MERN stack
           </p>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <button
+              className="btn btn-secondary"
+              onClick={exportCSV}
+              disabled={applications.length === 0}
+            >
+              Export CSV
+            </button>
+            <button className="btn btn-primary" onClick={handleOpenCreate}>
+              + Add Application
+            </button>
+          </div>
         </div>
-        <button className="btn btn-primary" onClick={handleOpenCreate}>
-          + Add Application
-        </button>
       </header>
 
       <main className="app-main">
