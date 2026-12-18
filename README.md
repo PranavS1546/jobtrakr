@@ -2,7 +2,7 @@
 
 JobTrackr is a full-stack web application built with the **MERN stack** (MongoDB, Express.js, React.js, Node.js) to help students and developers organize job, internship, and campus placement applications in one clean workspace.
 
-Instead of juggling scattered spreadsheets and email threads, JobTrackr tracks every application stage (`Applied`, `OA`, `Interview`, `Offer`, `Rejected`), upcoming interview/follow-up dates, compensation notes, and live funnel statistics.
+Instead of juggling scattered spreadsheets and email threads, JobTrackr tracks every application stage (`Applied`, `OA`, `Interview`, `Offer`, `Rejected`), upcoming interview/follow-up dates, compensation notes, CSV exports, and live funnel statistics.
 
 ---
 
@@ -10,8 +10,9 @@ Instead of juggling scattered spreadsheets and email threads, JobTrackr tracks e
 
 - **Full CRUD Management:** Add, view, edit, and delete applications with company, role, status, work mode (`Remote`, `Hybrid`, `On-site`), location, compensation, job link, applied date, next follow-up/interview date, tags, and notes.
 - **Quick Pipeline Stage Updates:** Move an application between `Applied`, `OA`, `Interview`, `Offer`, and `Rejected` directly from its card.
-- **Funnel Stats Dashboard:** Server-aggregated counts for every stage, overall funnel breakdown bar, and upcoming follow-up/interview count (next 7 days).
+- **Funnel Stats Dashboard:** Server-aggregated counts for every stage, overall pipeline breakdown bar, and upcoming follow-up/interview count (next 7 days).
 - **Search, Filter & Sort:** Search across company, role, location, notes, and tags; filter by status and work mode; sort by newest, oldest, soonest follow-up, or company name (A–Z).
+- **CSV Export:** Export the currently filtered applications directly from the browser as `jobtrackr-applications.csv` with proper quote escaping (disabled automatically when no applications match).
 - **Validation & Error Handling:** Server-side payload validation (including URL format checks and ObjectId checks), centralized error middleware returning structured JSON responses, and inline client-side error alerts.
 - **Sample Seed Script:** Populate realistic placement applications immediately via `npm run seed`.
 
@@ -23,9 +24,9 @@ Instead of juggling scattered spreadsheets and email threads, JobTrackr tracks e
 | :--- | :--- |
 | Frontend | React 18, Vite, CSS3 |
 | Backend | Node.js, Express.js |
-| Database | MongoDB, Mongoose |
+| Database | MongoDB Atlas / Local MongoDB, Mongoose |
 | Tooling | Dotenv, CORS, Morgan, Nodemon |
-| AI Assistant | Code0 VS Code Extension |
+| AI Assistant | CodeZero AI IDE (`frigga.code0`) with OpenRouter (`Auto (free)`) |
 
 ---
 
@@ -33,6 +34,10 @@ Instead of juggling scattered spreadsheets and email threads, JobTrackr tracks e
 
 ```text
 jobtrackr/
+├── docs/
+│   ├── dashboard.png                  # Dashboard & Export CSV screenshot
+│   ├── codezero-trace.jpg             # CodeZero POST flow trace screenshot
+│   └── codezero-tests.png             # CodeZero expanded tests passing screenshot
 ├── server/
 │   ├── config/
 │   │   └── db.js                      # MongoDB connection helper
@@ -61,7 +66,7 @@ jobtrackr/
 │   │   │   └── StatsBar.jsx
 │   │   ├── services/
 │   │   │   └── api.js                 # Fetch API client wrapper
-│   │   ├── App.jsx
+│   │   ├── App.jsx                    # Main app state + CSV export
 │   │   ├── index.css
 │   │   └── main.jsx
 │   ├── .env.example
@@ -91,13 +96,13 @@ jobtrackr/
 ### Prerequisites
 
 - **Node.js** v18+ and **npm** v9+
-- **MongoDB** (local instance or a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster)
+- **MongoDB** (free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster or local MongoDB instance)
 
 ### 1. Clone the repository
 
 ```bash
-git clone <your-public-github-repo-url>
-cd jobtrackr
+git clone [https://github.com/PranavS1546/jobtrakr.git](https://github.com/PranavS1546/jobtrakr.git)
+cd jobtrakr
 ```
 
 ### 2. Install & configure the backend
@@ -107,11 +112,11 @@ cd server
 npm install
 ```
 
-Copy `.env.example` to `.env` (`copy .env.example .env` on Windows PowerShell, `cp .env.example .env` on macOS/Linux):
+Copy `.env.example` to `.env` (`copy .env.example .env` on Windows PowerShell, `cp .env.example .env` on macOS/Linux) and update `MONGO_URI` without surrounding quotes:
 
 ```env
 PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/jobtrackr
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster-url>/jobtrackr?retryWrites=true&w=majority
 CLIENT_ORIGIN=http://localhost:5173
 NODE_ENV=development
 ```
@@ -169,33 +174,40 @@ cd server
 npm test
 ```
 
+Expected output:
+
+```text
+Running JobTrackr API smoke tests against http://localhost:5000/api...
+All JobTrackr API smoke tests passed!
+```
+
 ---
 
 ## Screenshots / Demonstration
 
-> **TODO before submission:** Add screenshots or a short screen recording GIF/link.
-- Dashboard & Funnel Overview: `![Dashboard](./docs/dashboard.png)`
-- Add / Edit Application Modal: `![Modal](./docs/modal.png)`
-- Live Demo Link: `<add-link-if-deployed>`
+- **Dashboard Overview (with Export CSV):**
+  [./docs/dashboard.png]
+
+- **CodeZero — POST Flow & Validation Trace:**
+  [./docs/codezero-trace.jpg]
+
+- **CodeZero — Expanded API Smoke Tests Passing:**
+  [./docs/codezero-tests.png]
 
 ---
 
 ## AI Development Experience (Code0 VS Code Extension)
 
-> **TODO before submission:** After installing the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) and using it to review, extend, debug, or test this project, replace the placeholders below with your actual work.
-
 ### How I Used Code0
-Summarize how you used Code0 during development (code walkthroughs, adding features, refactoring, debugging, or writing tests) and what you learned.
+I installed **CodeZero AI IDE (`frigga.code0`)** in VS Code, connected the repository (`PranavS1546/jobtrakr`) and **OpenRouter (`Auto (free)`)**, and used CodeZero to understand the backend request flow, implement a client-side CSV export feature, and expand automated API smoke tests. Every suggestion and edit was reviewed and independently verified locally before committing.
 
-### Specific Development Tasks Using Code0 (3–5 Required)
+### Specific Development Tasks Using Code0
 
 | # | Development Task | How Code0 Helped | What I Independently Verified | Final Outcome |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | *[e.g., Validating job URLs & status transitions]* | *[Describe prompt & suggestion]* | *[e.g., Tested invalid URLs and statuses via API test]* | *[Result]* |
-| 2 | *[e.g., MongoDB funnel stats aggregation]* | *[Describe prompt & suggestion]* | *[e.g., Matched counts against seeded data]* | *[Result]* |
-| 3 | *[e.g., FilterBar search & empty state UX]* | *[Describe prompt & suggestion]* | *[e.g., Verified combined filters in browser]* | *[Result]* |
-| 4 | *[Optional task]* | *[Describe]* | *[Describe]* | *[Result]* |
-| 5 | *[Optional task]* | *[Describe]* | *[Describe]* | *[Result]* |
+| 1 | Trace `POST /api/applications` flow & validation rules | Mapped the full request lifecycle (router → middleware → controller → Mongoose → MongoDB), summarizing schema rules, `normalizeTags`, and `runValidators: true`. | Cross-checked the cited validation checks against `validateApplication.js`, `applicationController.js`, and `Application.js`. | Confirmed double validation (Express middleware + Mongoose schema) with clear field constraints. |
+| 2 | Add client-side **Export CSV** feature | Proposed a client-side Blob export from the filtered `applications` state in `client/src/App.jsx`, added proper quote escaping, disabled the button when empty, and placed it next to **+ Add Application**. | Tested the button at `http://localhost:5173` and opened the downloaded `jobtrackr-applications.csv` in Excel to verify all 11 columns and 5 rows. | Working CSV export matching active filters with no extra backend endpoint needed. |
+| 3 | Expand API smoke tests (`server/tests/api.test.js`) | Added assertions for status filtering (`GET /api/applications?status=Interview`) and `404` handling for nonexistent valid ObjectIds, importing `mongoose`. | Ran `npm test` against the live backend on `http://localhost:5000/api` (`All JobTrackr API smoke tests passed!`). | Expanded end-to-end smoke test suite passing with exit code 0. |
 
 ---
 
